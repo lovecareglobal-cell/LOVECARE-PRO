@@ -15,7 +15,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_options.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/language_service.dart';
 import 'services/translations.dart';
 
@@ -343,19 +342,19 @@ class PhoneAuthHelper {
 
         verificationFailed: (FirebaseAuthException e) {
 
-          String msg = e.message ?? 'Verification failed';
+          String msg = e.message ?? tr('mainVerificationFailed');
 
           if (e.code == 'captcha-check-failed') {
 
-            msg = 'reCAPTCHA check failed. Check internet, update Play Services, try again.';
+            msg = tr('mainRecaptchaFailed');
 
           } else if (e.code == 'too-many-requests') {
 
-            msg = 'Too many tries. Wait 10 mins and try again.';
+            msg = tr('mainTooManyTries10');
 
           } else if (e.code == 'app-not-authorized') {
 
-            msg = 'App not authorized. SHA-1 / SHA-256 missing in Firebase. Add B3:88... / E6:D1... + Play Signing SHAs.';
+            msg = tr('mainAppNotAuthorized');
 
           }
 
@@ -375,7 +374,7 @@ class PhoneAuthHelper {
 
     } catch (e) {
 
-      onFailed('Could not send OTP: $e');
+      onFailed('${tr('mainCouldNotSendOtp')}: $e');
 
     } finally {
 
@@ -450,18 +449,12 @@ class LoveCareApp extends StatelessWidget {
       animation: LanguageService.instance,
       builder: (context, _) {
         return MaterialApp(
-
-        title: 'Love Care Global',
+        title: tr('appName'),
 
         debugShowCheckedModeBanner: false,
 
         locale: LanguageService.instance.locale,
         supportedLocales: LanguageService.supportedLocales,
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
 
         theme: ThemeData(
 
@@ -728,13 +721,11 @@ class LoveCareApp extends StatelessWidget {
         },
 
         onUnknownRoute: (settings) => MaterialPageRoute(builder: (context) => LoveCareHomePage()),
-
-
-      );
+        );
       },
     );
 
-  }
+  }_placeholder
 
 }
 
@@ -924,13 +915,13 @@ class _CEOPasswordGateState extends State<CEOPasswordGate> {
 
     if (email.isEmpty || pass.isEmpty) {
 
-      setState(() => _error = 'Enter CEO Email + Password.');
+      setState(() => _error = tr('mainCeoEnterEmailPass'));
 
       return;
 
     }
 
-    setState(() => _error = 'Logging in as CEO...');
+    setState(() => _error = tr('mainCeoLoggingIn'));
 
     try {
 
@@ -940,7 +931,7 @@ class _CEOPasswordGateState extends State<CEOPasswordGate> {
 
       if (uid.isEmpty) {
 
-        setState(() => _error = 'Login failed. Try again.');
+        setState(() => _error = tr('mainLoginFailedTryAgain'));
 
         return;
 
@@ -968,7 +959,7 @@ class _CEOPasswordGateState extends State<CEOPasswordGate> {
 
         await FirebaseAuth.instance.signOut();
 
-        setState(() => _error = 'This account is not a CEO account. Contact admin.');
+        setState(() => _error = tr('mainNotCeoAccount'));
 
         return;
 
@@ -982,15 +973,15 @@ class _CEOPasswordGateState extends State<CEOPasswordGate> {
 
     } on FirebaseAuthException catch (e) {
 
-      String msg = e.message ?? 'Login failed';
+      String msg = e.message ?? tr('mainLoginFailed');
 
       if (e.code == 'user-not-found' || e.code == 'wrong-password' || e.code == 'invalid-credential') {
 
-        msg = 'Wrong CEO Email or Password.';
+        msg = tr('mainWrongCeoEmailPass');
 
       } else if (e.code == 'too-many-requests') {
 
-        msg = 'Too many tries. Wait 10 mins.';
+        msg = tr('mainTooManyTries10Short');
 
       }
 
@@ -998,7 +989,7 @@ class _CEOPasswordGateState extends State<CEOPasswordGate> {
 
     } catch (e) {
 
-      setState(() => _error = 'CEO login failed: $e');
+      setState(() => _error = '${tr('mainCeoLoginFailed')}: $e');
 
     }
 
@@ -1014,7 +1005,7 @@ class _CEOPasswordGateState extends State<CEOPasswordGate> {
 
       backgroundColor: const Color(0xFFFCE4EC),
 
-      appBar: AppBar(backgroundColor: const Color(0xFF880E4F), foregroundColor: Colors.white, title: const Text('CEO Access'), leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context))),
+      appBar: AppBar(backgroundColor: const Color(0xFF880E4F), foregroundColor: Colors.white, title: Text(tr('mainCeoAccess')), actions: [DropdownButtonHideUnderline(child: DropdownButton<String>(value: LanguageService.instance.locale.languageCode, dropdownColor: Colors.white, icon: const Icon(Icons.language, color: Colors.white, size: 22), items: LanguageService.languageNames.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, style: const TextStyle(color: Colors.black)))).toList(), onChanged: (v) { if (v != null) LanguageService.instance.setLanguage(v); }))], leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context))),
 
       body: Center(
 
@@ -1040,11 +1031,11 @@ class _CEOPasswordGateState extends State<CEOPasswordGate> {
 
                 const SizedBox(height: 8),
 
-                const Text('CEO Only', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                Text(tr('mainCeoOnly'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
 
                 const SizedBox(height: 4),
 
-                const Text('Login with your CEO Firebase account', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
+                Text(tr('mainCeoLoginWithFirebase'), textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
 
                 const SizedBox(height: 20),
 
@@ -1054,7 +1045,7 @@ class _CEOPasswordGateState extends State<CEOPasswordGate> {
 
                   keyboardType: TextInputType.emailAddress,
 
-                  decoration: InputDecoration(labelText: 'CEO Email', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), prefixIcon: const Icon(Icons.email)),
+                  decoration: InputDecoration(labelText: tr('mainCeoEmail'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), prefixIcon: const Icon(Icons.email)),
 
                 ),
 
@@ -1066,7 +1057,7 @@ class _CEOPasswordGateState extends State<CEOPasswordGate> {
 
                   obscureText: _obscure,
 
-                  decoration: InputDecoration(labelText: 'CEO Password', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), prefixIcon: const Icon(Icons.lock), suffixIcon: IconButton(icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _obscure = !_obscure))),
+                  decoration: InputDecoration(labelText: tr('mainCeoPassword'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), prefixIcon: const Icon(Icons.lock), suffixIcon: IconButton(icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _obscure = !_obscure))),
 
                   onSubmitted: (_) => _login(),
 
@@ -1076,11 +1067,11 @@ class _CEOPasswordGateState extends State<CEOPasswordGate> {
 
                 const SizedBox(height: 16),
 
-                SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF880E4F), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), onPressed: _login, child: const Text('Enter Dashboard'))),
+                SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF880E4F), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), onPressed: _login, child: Text(tr('mainEnterDashboard')))),
 
                 const SizedBox(height: 12),
 
-                const Text('Forgot password? Reset am for Firebase Console > Authentication.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 11)),
+                Text(tr('mainCeoForgotPassword'), textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 11)),
 
               ],
 
@@ -1172,23 +1163,23 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
 
-        title: const Text('Welcome', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(tr('mainWelcome'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
 
-        content: const Column(
+        content: Column(
 
           mainAxisSize: MainAxisSize.min,
 
           children: [
 
-            Text('Trusted Care, With Love', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF880E4F), fontWeight: FontWeight.bold)),
+            Text(tr('mainTrustedCare'), textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF880E4F), fontWeight: FontWeight.bold)),
 
             SizedBox(height: 12),
 
-            Text('Nurses are verified by CEO before they can care for you.\nClients verify email and login immediately - No CEO approval for Clients.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13)),
+            Text(tr('mainWelcomeBody'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13)),
 
             SizedBox(height: 10),
 
-            Text('WARNING:  Not for emergencies. For emergency, call 112 / Ambulance immediately.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.red, fontWeight: FontWeight.bold)),
+            Text(tr('mainWarningNotEmergency'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.red, fontWeight: FontWeight.bold)),
 
           ],
 
@@ -1196,7 +1187,7 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
         actions: [
 
-          Center(child: ElevatedButton(onPressed: () => Navigator.pop(context), style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF880E4F), padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12)), child: const Text('Start [Client] ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
+          Center(child: ElevatedButton(onPressed: () => Navigator.pop(context), style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF880E4F), padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12)), child: Text(tr('mainStartClient'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
 
         ],
 
@@ -1216,9 +1207,9 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
 
-        title: const Text('How Love Care Works', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(tr('mainHowWorks'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
 
-        content: const SingleChildScrollView(
+        content: SingleChildScrollView(
 
           child: Column(
 
@@ -1228,33 +1219,33 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
             children: [
 
-              Text('WARNING:  EMERGENCY DISCLAIMER:', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+              Text(tr('mainEmergencyDisclaimerTitle'), style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
 
-              Text('This app does NOT provide emergency medical services. For emergencies, call Ambulance / 112 or go to nearest hospital immediately. Love Care Global is for non-emergency home care only.'),
-
-              SizedBox(height: 10),
-
-              Text('1. NURSE:', style: TextStyle(fontWeight: FontWeight.bold)),
-
-              Text('Registers with Photo + Video + Phone. Waits for CEO Approval. Cannot login until approved.'),
+              Text(tr('mainEmergencyDisclaimerBody')),
 
               SizedBox(height: 10),
 
-              Text('2. CLIENT:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(tr('mainStepNurseTitle'), style: TextStyle(fontWeight: FontWeight.bold)),
 
-              Text('Registers with Name + Username + Email + Phone + Password. Verify email in Gmail. Once verified, you are approved and can login immediately - No CEO approval, No SMS.'),
-
-              SizedBox(height: 10),
-
-              Text('3. SECURITY:', style: TextStyle(fontWeight: FontWeight.bold)),
-
-              Text('One account cannot be both Nurse + Client. Unverified Clients are Pending. Verified Clients can login. Failed registration is deleted completely.'),
+              Text(tr('mainStepNurseBody')),
 
               SizedBox(height: 10),
 
-              Text('4. CEO:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(tr('mainStepClientTitle'), style: TextStyle(fontWeight: FontWeight.bold)),
 
-              Text('Reviews all Nurses in CEO Control Center and Approves / Rejects. Clients do NOT need CEO approval.'),
+              Text(tr('mainStepClientBody')),
+
+              SizedBox(height: 10),
+
+              Text(tr('mainStepSecurityTitle'), style: TextStyle(fontWeight: FontWeight.bold)),
+
+              Text(tr('mainStepSecurityBody')),
+
+              SizedBox(height: 10),
+
+              Text(tr('mainStepCeoTitle'), style: TextStyle(fontWeight: FontWeight.bold)),
+
+              Text(tr('mainStepCeoBody')),
 
             ],
 
@@ -1262,7 +1253,7 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
         ),
 
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('mainClose')))],
 
       ),
 
@@ -1284,12 +1275,12 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
           foregroundColor: Colors.white,
 
-          title: const Text('Love Care Global', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+          title: Text(tr('appName'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
 
           centerTitle: false,
 
           actions: [
-
+            DropdownButtonHideUnderline(child: DropdownButton<String>(value: LanguageService.instance.locale.languageCode, dropdownColor: Colors.white, icon: const Icon(Icons.language, color: Colors.white, size: 22), items: LanguageService.languageNames.entries.map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, style: const TextStyle(color: Colors.black)))).toList(), onChanged: (v) { if (v != null) LanguageService.instance.setLanguage(v); })),
           ],
 
         ),
@@ -1322,23 +1313,23 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
                     const SizedBox(height: 8),
 
-                    const Text('Trusted Care, With Love', style: TextStyle(color: Colors.white70, fontSize: 16)),
+                    Text(tr('mainTrustedCare'), style: TextStyle(color: Colors.white70, fontSize: 16)),
 
                     const SizedBox(height: 8),
 
-                    const Text('Tap Menu top-left to see all Policies', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    Text(tr('mainTapMenuPolicies'), style: TextStyle(color: Colors.white70, fontSize: 12)),
 
                     const SizedBox(height: 20),
 
-                    const Text('CEO-verified Nurses. Safe Clients. No Fake Accounts.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 13)),
+                    Text(tr('mainCeoVerifiedTagline'), textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 13)),
 
                     const SizedBox(height: 24),
 
-                    SizedBox(width: double.infinity, child: ElevatedButton(onPressed: () => Navigator.pushNamed(context, '/auth-choice'), style: ElevatedButton.styleFrom(backgroundColor: Colors.white, padding: const EdgeInsets.all(16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), child: const Text('GET STARTED ', style: TextStyle(color: Color(0xFF880E4F), fontWeight: FontWeight.bold, fontSize: 16)))),
+                    SizedBox(width: double.infinity, child: ElevatedButton(onPressed: () => Navigator.pushNamed(context, '/auth-choice'), style: ElevatedButton.styleFrom(backgroundColor: Colors.white, padding: const EdgeInsets.all(16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), child: Text(tr('mainGetStarted'), style: TextStyle(color: Color(0xFF880E4F), fontWeight: FontWeight.bold, fontSize: 16)))),
 
                     const SizedBox(height: 12),
 
-                    SizedBox(width: double.infinity, child: OutlinedButton(onPressed: _showAboutPopup, style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.white), padding: const EdgeInsets.all(14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), child: const Text('How It Works ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
+                    SizedBox(width: double.infinity, child: OutlinedButton(onPressed: _showAboutPopup, style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.white), padding: const EdgeInsets.all(14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), child: Text(tr('mainHowItWorksBtn'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
 
                     const SizedBox(height: 12),
 
@@ -1375,7 +1366,7 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
                   children: [
 
-                    Text('WARNING: ', style: TextStyle(fontSize: 18)),
+                    Text(tr('mainWarningLabel'), style: TextStyle(fontSize: 18)),
 
                     SizedBox(width: 8),
 
@@ -1383,7 +1374,7 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
                       child: Text(
 
-                        'EMERGENCY DISCLAIMER: This app does NOT provide emergency medical services. For emergencies, call Ambulance / 112 or go to the nearest hospital immediately.\nLove Care Global connects you to verified nurses for non-emergency home care only.',
+                        tr('mainEmergencyBanner'),
 
                         style: TextStyle(color: Color(0xFF4E342E), fontSize: 12, fontWeight: FontWeight.w600, height: 1.4),
 
@@ -1409,11 +1400,11 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
                   children: [
 
-                    _actionCard('[Nurse] ', 'I am a NURSE', 'Register / Login - CEO Approval Required', () => Navigator.pushNamed(context, '/nurse-registration')),
+                    _actionCard('[Nurse] ', tr('mainIAmNurse'), tr('mainNurseCardSub'), () => Navigator.pushNamed(context, '/nurse-registration')),
 
                     const SizedBox(height: 12),
 
-                    _actionCard('[Client] ', 'I am a CLIENT', 'Register / Login - Verify Email, Login Immediately', () => Navigator.pushNamed(context, '/client-registration')),
+                    _actionCard('[Client] ', tr('mainIAmClient'), tr('mainClientCardSub'), () => Navigator.pushNamed(context, '/client-registration')),
 
                     const SizedBox(height: 20),
 
@@ -1425,17 +1416,17 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
                       children: [
 
-                        TextButton(onPressed: () => Navigator.pushNamed(context, '/terms'), child: const Text('Terms', style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
+                        TextButton(onPressed: () => Navigator.pushNamed(context, '/terms'), child: Text(tr('mainTerms'), style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
 
-                        TextButton(onPressed: () => Navigator.pushNamed(context, '/privacy'), child: const Text('Privacy', style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
+                        TextButton(onPressed: () => Navigator.pushNamed(context, '/privacy'), child: Text(tr('mainPrivacy'), style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
 
-                        TextButton(onPressed: () => Navigator.pushNamed(context, '/community'), child: const Text('Community', style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
+                        TextButton(onPressed: () => Navigator.pushNamed(context, '/community'), child: Text(tr('mainCommunity'), style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
 
-                        TextButton(onPressed: () => Navigator.pushNamed(context, '/refund'), child: const Text('Refund', style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
+                        TextButton(onPressed: () => Navigator.pushNamed(context, '/refund'), child: Text(tr('mainRefund'), style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
 
-                        TextButton(onPressed: () => Navigator.pushNamed(context, '/health-disclaimer'), child: const Text('Health', style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
+                        TextButton(onPressed: () => Navigator.pushNamed(context, '/health-disclaimer'), child: Text(tr('mainHealth'), style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
 
-                        TextButton(onPressed: () => Navigator.pushNamed(context, '/delete-account'), child: const Text('Delete Account', style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
+                        TextButton(onPressed: () => Navigator.pushNamed(context, '/delete-account'), child: Text(tr('mainDeleteAccount'), style: TextStyle(color: Color(0xFFF8BBD0), fontSize: 12))),
 
                       ],
 
@@ -1443,7 +1434,7 @@ class _LoveCareHomePageState extends State<LoveCareHomePage> {
 
                     const SizedBox(height: 10),
 
-                    const Text('(c) 2026 Love Care Global - Accra, Ghana', style: TextStyle(color: Colors.white60, fontSize: 11)),
+                    Text(tr('mainCopyrightHome'), style: TextStyle(color: Colors.white60, fontSize: 11)),
 
                     const SizedBox(height: 20),
 
@@ -1541,7 +1532,7 @@ class _LoveCareDrawer extends StatelessWidget {
 
               crossAxisAlignment: CrossAxisAlignment.start,
 
-              children: const [
+              children: [
 
                 Text('LOVE', style: TextStyle(fontSize: 20)),
 
@@ -1551,7 +1542,7 @@ class _LoveCareDrawer extends StatelessWidget {
 
                 SizedBox(height: 4),
 
-                Text('Trusted Care, With Love\nAccra, Ghana', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                Text('${tr('mainTrustedCare')}\nAccra, Ghana', style: TextStyle(color: Colors.white70, fontSize: 12)),
 
               ],
 
@@ -1559,11 +1550,11 @@ class _LoveCareDrawer extends StatelessWidget {
 
           ),
 
-          _tile(context, Icons.home, 'Home', () => _go(context, '/home')),
+          _tile(context, Icons.home, tr('mainDrawerHome'), () => _go(context, '/home')),
 
-          _tile(context, Icons.rocket_launch, 'Get Started', () => _go(context, '/auth-choice')),
+          _tile(context, Icons.rocket_launch, tr('mainDrawerGetStarted'), () => _go(context, '/auth-choice')),
 
-          _tile(context, Icons.sos, 'SOS / Emergency', () => _go(context, '/sos')),
+          _tile(context, Icons.sos, tr('mainDrawerSos'), () => _go(context, '/sos')),
 
           const Divider(),
 
@@ -1571,21 +1562,21 @@ class _LoveCareDrawer extends StatelessWidget {
 
             padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
 
-            child: Text(' POLICIES & LEGAL', style: TextStyle(color: Color(0xFF880E4F), fontWeight: FontWeight.bold, fontSize: 12)),
+            child: Text(tr('mainPoliciesLegal'), style: TextStyle(color: Color(0xFF880E4F), fontWeight: FontWeight.bold, fontSize: 12)),
 
           ),
 
-          _tile(context, Icons.description, 'Terms & Conditions', () => _go(context, '/terms')),
+          _tile(context, Icons.description, tr('mainDrawerTerms'), () => _go(context, '/terms')),
 
-          _tile(context, Icons.privacy_tip, 'Privacy Policy', () => _go(context, '/privacy')),
+          _tile(context, Icons.privacy_tip, tr('mainDrawerPrivacy'), () => _go(context, '/privacy')),
 
-          _tile(context, Icons.groups, 'Community Guidelines', () => _go(context, '/community')),
+          _tile(context, Icons.groups, tr('mainDrawerCommunity'), () => _go(context, '/community')),
 
-          _tile(context, Icons.money_off, 'Refund Policy', () => _go(context, '/refund')),
+          _tile(context, Icons.money_off, tr('mainDrawerRefund'), () => _go(context, '/refund')),
 
-          _tile(context, Icons.health_and_safety, 'Health Disclaimer', () => _go(context, '/health-disclaimer')),
+          _tile(context, Icons.health_and_safety, tr('mainDrawerHealth'), () => _go(context, '/health-disclaimer')),
 
-          _tile(context, Icons.delete_forever, 'Delete Account Policy', () => _go(context, '/delete-account')),
+          _tile(context, Icons.delete_forever, tr('mainDrawerDelete'), () => _go(context, '/delete-account')),
 
           const Divider(),
 
@@ -1593,7 +1584,7 @@ class _LoveCareDrawer extends StatelessWidget {
 
             padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
 
-            child: Text('WARNING:  EMERGENCY: This app is NOT ambulance. For emergency, call 112 immediately.', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 12)),
+            child: Text(tr('mainDrawerEmergency'), style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 12)),
 
           ),
 
@@ -1601,7 +1592,7 @@ class _LoveCareDrawer extends StatelessWidget {
 
             padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
 
-            child: Text('(c) 2026 Love Care Global\nlovecareglobal@gmail.com', style: TextStyle(color: Colors.grey, fontSize: 11)),
+            child: Text(tr('mainCopyrightDrawer'), style: TextStyle(color: Colors.grey, fontSize: 11)),
 
           ),
 
@@ -1821,7 +1812,7 @@ class _CeoAnnouncementBannerState extends State<_CeoAnnouncementBanner> {
 
             color: Colors.black26,
 
-            child: const Center(child: Text('[Video]  CEO Video / Photo', style: TextStyle(color: Colors.white))),
+            child: Center(child: Text(tr('mainBannerVideoPhoto'), style: TextStyle(color: Colors.white))),
 
           ),
 
@@ -1857,7 +1848,7 @@ class _CeoAnnouncementBannerState extends State<_CeoAnnouncementBanner> {
 
       decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(12)),
 
-      child: const Center(child: Text('[Video]  CEO Video Announcement', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+      child: Center(child: Text(tr('mainBannerVideoAnnouncement'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
 
     );
 
@@ -1937,7 +1928,7 @@ class _CeoAnnouncementBannerState extends State<_CeoAnnouncementBanner> {
 
               const Expanded(
 
-                child: Text('[Announcement]  CEO ANNOUNCEMENT', style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold)),
+                child: Text(tr('mainCeoAnnouncement'), style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold)),
 
               ),
 
@@ -1977,7 +1968,7 @@ class _CeoAnnouncementBannerState extends State<_CeoAnnouncementBanner> {
 
               decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(12)),
 
-              child: Text('[Video]  Video attached (${videoUrls.length}) - see CEO Control', style: const TextStyle(color: Colors.white70, fontSize: 11)),
+              child: Text('[Video]  ${tr('mainVideoAttached')} (${videoUrls.length}) - ${tr('mainSeeCeoControl')}', style: const TextStyle(color: Colors.white70, fontSize: 11)),
 
             ),
 
