@@ -1,71 +1,12 @@
-name: love_care_global
-description: LOVE CARE GLOBAL - Professional Online Nurse
-publish_to: "none"
-version: 1.0.0+2
-
-environment:
-  sdk: ">=3.8.0 <4.0.0"
-  flutter: ">=3.32.0"
-
-dependencies:
-  flutter:
-    sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  intl: ^0.19.0
-  firebase_core: ^3.12.0
-  firebase_auth: ^5.5.0
-  firebase_app_check: ^0.3.2 # for Firebase App Check - fixes storage/auth blocks
-  firebase_database: ^11.3.0
-  firebase_storage: ^12.3.0
-  cloud_firestore: ^5.6.0
-  firebase_messaging: ^15.2.0
-  cloud_functions: ^5.6.2 # <-- FIXED: ^4.6.0 na for firebase_core 2.x, ^5.6.2 na for firebase_core 3.x (your own)
-  flutter_local_notifications: ^18.0.1
-  web: ^1.1.0
-  just_audio: ^0.9.42
-  audioplayers: ^6.4.0
-  google_maps_flutter: ^2.10.0 # kept - but we NO go use am for live map, to avoid crash. Live map uses flutter_map below
-  flutter_map: ^8.2.1 # LIVE MAP - blinking nurse photo, moves live, OpenStreetMap, NO API key, NO crash
-  latlong2: ^0.9.1 # for Live Nurse Map LatLng
-  share_plus: ^10.1.2
-  video_player: ^2.9.5 # watch nurse registration VIDEO in Live Map + 50% page
-  chewie: ^1.8.5 # video controls (play/pause/seek/fullscreen) for CEO doc viewer
-  url_launcher: ^6.3.1
-  cached_network_image: ^3.4.1
-  google_fonts: ^6.2.1
-  shared_preferences: ^2.3.2
-  file_picker: ^8.1.4
-  image_picker: ^1.1.2
-  camera: ^0.11.0
-  geolocator: ^13.0.2
-  geocoding: ^4.0.0 # place name from GPS - nurse dashboard + registration
-  permission_handler: ^11.3.1
-  http: ^1.2.0
-  google_mlkit_text_recognition: ^0.15.0 # nurse registration ID OCR - no Vision API key needed
-  path_provider: ^2.1.5
-
-dependency_overrides:
-  firebase_auth_web: ^5.13.0
-  firebase_core_web: ^2.20.0
-  firebase_database_web: ^0.2.6
-  # NOTE: I REMOVE cloud_functions_web override here on purpose.
-  # cloud_functions ^5.6.2 get him own web version, if we force ^4.6.0, e go clash again.
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^4.0.0
-  flutter_launcher_icons: ^0.14.3
-
-flutter:
-  uses-material-design: true
-  generate: true
-  assets:
-    - assets/
-
-flutter_icons:
-  android: true
-  ios: false
-  image_path: "assets/icon.png"
-  min_sdk_android: 21
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.lovecareglobal_cell.twa",
+      "sha256_cert_fingerprints": [
+        "E0:E7:ED:B6:D1:AC:7E:7B:AD:79:13:B0:0B:51:0E:5E:F5:59:D1:D3:9E:69:E5:66:2E:F0:9D:3B:2F:1F:E1:E8"
+      ]
+    }
+  }
+]
