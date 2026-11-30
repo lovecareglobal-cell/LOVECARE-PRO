@@ -12,6 +12,16 @@ jobs:
         with:
           flutter-version: '3.32.0'
           channel: 'stable'
+      - name: Auto-fix V1 embedding to V2
+        run: |
+          echo "--- Before ---"
+          cat android/app/src/main/AndroidManifest.xml
+          sed -i 's/io.flutter.app.FlutterApplication/${applicationName}/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:value="1"/android:value="2"/g' android/app/src/main/AndroidManifest.xml
+          # If no flutterEmbedding tag at all, add it - if manifest still has old app name, fix it
+          grep -q "flutterEmbedding" android/app/src/main/AndroidManifest.xml || echo "No flutterEmbedding tag found"
+          echo "--- After ---"
+          cat android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
