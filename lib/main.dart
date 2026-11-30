@@ -444,17 +444,26 @@ class LoveCareApp extends StatelessWidget {
   @override
 
   Widget build(BuildContext context) {
-
-    return AnimatedBuilder(
-      animation: LanguageService.instance,
-      builder: (context, _) {
-        return MaterialApp(
-        title: tr('appName'),
+    // FIX: MaterialApp is built ONCE. Language change must NOT rebuild
+    // MaterialApp / Navigator - that is what reset pages and broke
+    // non-English. Instead we rebuild only the content via
+    // MaterialApp.builder below. Framework locale stays 'en' so
+    // Flutter never tries to reload delegates; our tr() does translation.
+    return MaterialApp(
+        title: 'Love Care Global',
 
         debugShowCheckedModeBanner: false,
 
-        locale: LanguageService.instance.locale,
+        locale: const Locale('en'),
         supportedLocales: LanguageService.supportedLocales,
+        // Rebuilds every open page on language change WITHOUT
+        // resetting navigation / losing form state.
+        builder: (context, child) {
+          return AnimatedBuilder(
+            animation: LanguageService.instance,
+            builder: (context, _) => child ?? const SizedBox.shrink(),
+          );
+        },
 
         theme: ThemeData(
 
@@ -722,10 +731,8 @@ class LoveCareApp extends StatelessWidget {
 
         onUnknownRoute: (settings) => MaterialPageRoute(builder: (context) => LoveCareHomePage()),
         );
-      },
-    );
 
-  }_placeholder
+  }
 
 }
 
