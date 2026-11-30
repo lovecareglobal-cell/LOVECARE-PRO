@@ -13,7 +13,7 @@ jobs:
         run: |
           # This will run ONLY ONCE. After this, NEVER run it again.
           # Password: LoveCare2026!  Alias: lovecare
-          keytool -genkeypair -v -keystore lovecare-release.jks -alias lovecare -keyalg RSA -keysize 2048 -validity 10000 -storepass LoveCare2026! -keypass LoveCare2026! -dname "CN=Peter, OU=LoveCare, O=LoveCare Global, L=Accra, ST=Greater Accra, C=GH"
+             keytool -list -v -keystore android/app/lovecare-release.jks -alias "${{ secrets.ANDROID_KEY_ALIAS }}" -storepass "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" | grep -E "SHA1|SHA256"
           echo "=== YOUR PERMANENT SHA - COPY THIS ==="
           keytool -list -v -keystore lovecare-release.jks -alias lovecare -storepass LoveCare2026! | grep -E "SHA1|SHA256|SHA-1|SHA-256"
           echo "=== DONE ==="
