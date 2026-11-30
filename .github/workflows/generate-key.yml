@@ -11,11 +11,14 @@ jobs:
 
       - name: Generate PERMANENT Keystore ONCE
         run: |
+          set +H
           # This will run ONLY ONCE. After this, NEVER run it again.
-          # Password: LoveCare2026!  Alias: lovecare
-          keytool -genkeypair -v -keystore lovecare-release.jks -alias lovecare -keyalg RSA -keysize 2048 -validity 10000 -storepass LoveCare2026! -keypass LoveCare2026! -dname "CN=Peter, OU=LoveCare, O=LoveCare Global, L=Accra, ST=Greater Accra, C=GH"
+          # Password is NOT written in this file. Put it in the line below
+          # where it says YOUR-PASSWORD-LoveCare2026 ! - same password for store + key.
+          # Alias: lovecare
+          keytool -genkeypair -v -keystore lovecare-release.jks -alias lovecare -keyalg RSA -keysize 2048 -validity 10000 -storepass "YOUR-PASSWORD-HERE" -keypass "YOUR-PASSWORD-HERE" -dname "CN=Peter, OU=LoveCare, O=LoveCare Global, L=Accra, ST=Greater Accra, C=GH"
           echo "=== YOUR PERMANENT SHA - COPY THIS ==="
-          keytool -list -v -keystore lovecare-release.jks -alias lovecare -storepass LoveCare2026! | grep -E "SHA1|SHA256|SHA-1|SHA-256"
+          keytool -list -v -keystore lovecare-release.jks -alias lovecare -storepass "YOUR-PASSWORD-HERE" | grep -E "SHA1|SHA256|SHA-1|SHA-256"
           echo "=== DONE ==="
 
       - name: Save Keystore as Artifact (Download it)
@@ -26,6 +29,7 @@ jobs:
 
       - name: Save Base64 for Secrets (Download it too)
         run: |
+          set +H
           base64 -w 0 lovecare-release.jks > keystore-base64.txt
           echo "Base64 file created - download it below"
           wc -c keystore-base64.txt
