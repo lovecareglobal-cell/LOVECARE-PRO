@@ -430,6 +430,13 @@ class _BookNurseScreenState extends State<BookNurseScreen> {
  setState(() { selectedNurseId = next['uid']; selectedNurseName = (next['name'] ?? '').toString(); selectedNursePhone = (next['phone'] ?? '').toString(); });
  }
 
+ String _firstName(String full) {
+    final parts = full.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (parts.isEmpty) return tr('nurse');
+    final f = parts.first.toLowerCase();
+    return f[0].toUpperCase() + f.substring(1);
+  }
+
  Map<String,dynamic>? get _autoPickedNurse {
  if (selectedNurseId == null) return null;
  try { return Map<String,dynamic>.from(onlineNurses.firstWhere((x) => x['uid'] == selectedNurseId)); } catch (_) { return null; }
@@ -601,7 +608,7 @@ class _BookNurseScreenState extends State<BookNurseScreen> {
  SizedBox(width: double.infinity, child: ElevatedButton.icon(onPressed: () => _showNursePhotoVideoAuto(_autoPickedNurse!), icon: const Icon(Icons.play_circle_fill), label: Text(tr('watchPhotoVideo')), style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFA855F7)))),
  const SizedBox(height: 8),
  Row(children: [
- Expanded(child: ElevatedButton(onPressed: () { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${tr('continueWith')} $selectedNurseName - ${tr('scrollDownToPay')}'))); }, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF22C55E)), child: Text(tr('continueWithHer'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
+ Expanded(child: ElevatedButton(onPressed: () { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${tr('continueWith')} $selectedNurseName - ${tr('scrollDownToPay')}'))); }, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF22C55E)), child: Text('${tr('continueWith')} ${tr('nurse')} ${_firstName(selectedNurseName)}', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))),
  const SizedBox(width: 8),
  Expanded(child: OutlinedButton(onPressed: _pickAnotherOne, style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white38)), child: Text(tr('lookAtAnother')))),
  ]),
@@ -689,6 +696,12 @@ class _AutoNurseProfileSheet extends StatefulWidget {
  @override State<_AutoNurseProfileSheet> createState() => _AutoNurseProfileSheetState();
 }
 class _AutoNurseProfileSheetState extends State<_AutoNurseProfileSheet> {
+  String _firstName(String full) {
+    final parts = full.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (parts.isEmpty) return tr('nurse');
+    final f = parts.first.toLowerCase();
+    return f[0].toUpperCase() + f.substring(1);
+  }
  VideoPlayerController? _ctrl; bool _failed = false;
  @override void initState() { super.initState(); _init(); }
  Future<void> _init() async {
@@ -728,7 +741,7 @@ class _AutoNurseProfileSheetState extends State<_AutoNurseProfileSheet> {
  ])
  else ElevatedButton.icon(onPressed: () async { final uri = Uri.parse(widget.video); if (await canLaunchUrl(uri)) await launchUrl(uri, mode: LaunchMode.externalApplication); }, icon: const Icon(Icons.play_arrow), label: Text(tr('openVideoOutside'))),
  const SizedBox(height: 20),
- SizedBox(width: double.infinity, child: ElevatedButton(onPressed: widget.onSelect, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF22C55E), padding: const EdgeInsets.symmetric(vertical: 16)), child: Text('${tr('continueWith')} ${widget.name}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)))),
+ SizedBox(width: double.infinity, child: ElevatedButton(onPressed: widget.onSelect, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF22C55E), padding: const EdgeInsets.symmetric(vertical: 16)), child: Text('${tr('continueWith')} ${tr('nurse')} ${_firstName(widget.name)}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)))),
  const SizedBox(height: 20),
  ])),
  );
